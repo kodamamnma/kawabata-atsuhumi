@@ -124,48 +124,60 @@ const SH = ({ children, color = C.main, extra }) => (
   </div>
 );
 
+/* ─── スポンサー広告枠の表示切り替え（再表示する際は true にする） ─── */
+const SHOW_ADS = false;
+
 /* ─── SponsorLabel（広告枠の上の「スポンサー広告欄」表記） ─── */
 // 複数の枠を並べる場所では見出しを1つにまとめたいので、枠本体（AdSlot）と分けている
-const SponsorLabel = () => (
-  <div style={{ fontSize: 11, fontWeight: 700, color: C.t3, letterSpacing: '0.08em', marginBottom: 6 }}>スポンサー広告欄</div>
-);
+const SponsorLabel = () => {
+  if (!SHOW_ADS) return null;
+  return (
+    <div style={{ fontSize: 11, fontWeight: 700, color: C.t3, letterSpacing: '0.08em', marginBottom: 6 }}>スポンサー広告欄</div>
+  );
+};
 
 /* ─── AdSlot（企業広告募集用のグレー枠。クリックで広告相談フォームへ遷移） ─── */
 // ratio を渡すと高さ固定ではなく縦横比で表示する（300×250 の入稿バナーを幅に合わせて縮めるため）
-const AdSlot = ({ height = 90, ratio, label = '広 告', subText = '広告掲載募集中（お問い合わせはこちら）', className = 'ad-space', sponsor = true, style = {} }) => (
-  <div className={className} style={{ marginBottom: 24, ...style }}>
-    {sponsor && <SponsorLabel />}
-    <a
-      href="<?php echo home_url('/contact/?type=ad'); ?>"
-      onClick={() => track('contact_click', { method: 'ad_slot' })}
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 4,
-        ...(ratio ? { aspectRatio: ratio } : { height }),
-        background: C.border,
-        borderRadius: 4,
-        border: `1px dashed ${C.t3}`,
-        textDecoration: 'none',
-      }}
-    >
-      <span style={{ fontSize: 12, fontWeight: 700, color: C.t2, letterSpacing: '0.08em' }}>{label}</span>
-      {subText && <span style={{ fontSize: 11, color: C.t3 }}>{subText}</span>}
-    </a>
-  </div>
-);
+const AdSlot = ({ height = 90, ratio, label = '広 告', subText = '広告掲載募集中（お問い合わせはこちら）', className = 'ad-space', sponsor = true, style = {} }) => {
+  if (!SHOW_ADS) return null;
+  return (
+    <div className={className} style={{ marginBottom: 24, ...style }}>
+      {sponsor && <SponsorLabel />}
+      <a
+        href="<?php echo home_url('/contact/?type=ad'); ?>"
+        onClick={() => track('contact_click', { method: 'ad_slot' })}
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 4,
+          ...(ratio ? { aspectRatio: ratio } : { height }),
+          background: C.border,
+          borderRadius: 4,
+          border: `1px dashed ${C.t3}`,
+          textDecoration: 'none',
+        }}
+      >
+        <span style={{ fontSize: 12, fontWeight: 700, color: C.t2, letterSpacing: '0.08em' }}>{label}</span>
+        {subText && <span style={{ fontSize: 11, color: C.t3 }}>{subText}</span>}
+      </a>
+    </div>
+  );
+};
 
 /* ─── SidebarAds（サイドバーの広告枠。300×250 を縦に並べ、見出しは全体で1つ） ─── */
-const SidebarAds = ({ count = 5 }) => (
-  <div>
-    <SponsorLabel />
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      {Array.from({ length: count }, (_, i) => <AdSlot key={i} ratio="6 / 5" sponsor={false} style={{ marginBottom: 0 }} />)}
+const SidebarAds = ({ count = 5 }) => {
+  if (!SHOW_ADS) return null;
+  return (
+    <div>
+      <SponsorLabel />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {Array.from({ length: count }, (_, i) => <AdSlot key={i} ratio="6 / 5" sponsor={false} style={{ marginBottom: 0 }} />)}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 /* ─── PreferredSourceBadge（Google 検索で当サイトを優先ソースに追加してもらう公式バッジ） ─── */
 const PreferredSourceBadge = ({ dark = false, method }) => (
@@ -300,9 +312,11 @@ const MobileMenu = ({ open, onClose, onCategoryChange }) => {
           </div>
         </div>
         {/* スマホではサイドバーが出ないため、メニュー下部を広告の掲載場所にしている */}
-        <div style={{ padding: '24px 24px 0' }}>
-          <AdSlot ratio="6 / 5" style={{ marginBottom: 0 }} />
-        </div>
+        {SHOW_ADS && (
+          <div style={{ padding: '24px 24px 0' }}>
+            <AdSlot ratio="6 / 5" style={{ marginBottom: 0 }} />
+          </div>
+        )}
       </div>
     </div>
   );

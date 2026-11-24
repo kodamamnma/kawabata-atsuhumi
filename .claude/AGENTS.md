@@ -203,9 +203,9 @@ const CAT_COLORS = {
 | `Img` | header.php | 画像（src失敗時はグラデーションプレースホルダー） |
 | `Badge` | header.php | カテゴリ・ラベルバッジ |
 | `SH` | header.php | セクション見出し（左ボーダー付き） |
-| `SponsorLabel` | header.php | 広告枠の上の「スポンサー広告欄」表記 |
-| `AdSlot` | header.php | 広告枠（「スポンサー広告欄」＋グレープレースホルダー・`/contact/?type=ad` への導線）。`sponsor={false}` で見出しなし、`ratio="6 / 5"` で300×250の縦横比 |
-| `SidebarAds` | header.php | サイドバーの広告枠（「スポンサー広告欄」＋300×250 の `AdSlot` を5つ） |
+| `SponsorLabel` | header.php | 広告枠の上の「スポンサー広告欄」表記（`SHOW_ADS` が `false` のときは非表示） |
+| `AdSlot` | header.php | 広告枠（「スポンサー広告欄」＋グレープレースホルダー・`/contact/?type=ad` への導線）。`sponsor={false}` で見出しなし、`ratio="6 / 5"` で300×250の縦横比（`SHOW_ADS` が `false` のときは非表示） |
+| `SidebarAds` | header.php | サイドバーの広告枠（「スポンサー広告欄」＋300×250 の `AdSlot` を5つ。`SHOW_ADS` が `false` のときは非表示） |
 | `PreferredSourceBadge` | header.php | Google「優先するソースとして追加」の公式バッジ（白背景用。`dark` で暗い背景用） |
 | `Header` | header.php | ページヘッダー（ハンバーガーメニューボタン含む） |
 | `MobileMenu` | header.php | メニューオーバーレイ（カテゴリ・概要・SNS・お問い合わせ） |
