@@ -43,7 +43,7 @@ const Sidebar = () => (
     <div style={{ textAlign: 'center' }}>
       <PreferredSourceBadge method="sidebar" />
     </div>
-    <SidebarAds />
+    {/* <SidebarAds /> */}
   </div>
 );
 

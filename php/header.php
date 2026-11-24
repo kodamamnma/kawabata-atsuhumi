@@ -311,12 +311,11 @@ const MobileMenu = ({ open, onClose, onCategoryChange }) => {
             <div style={{ fontSize: 10, opacity: 0.6, marginTop: 8, lineHeight: 1.6 }}>ご連絡はフォームで受け付けています（返信3営業日以内）。</div>
           </div>
         </div>
-        {/* スマホではサイドバーが出ないため、メニュー下部を広告の掲載場所にしている */}
-        {SHOW_ADS && (
-          <div style={{ padding: '24px 24px 0' }}>
-            <AdSlot ratio="6 / 5" style={{ marginBottom: 0 }} />
-          </div>
-        )}
+        {/* スポンサー広告非表示中（スマホではサイドバーが出ないため、再表示時はメニュー下部に出す）
+        <div style={{ padding: '24px 24px 0' }}>
+          <AdSlot ratio="6 / 5" style={{ marginBottom: 0 }} />
+        </div>
+        */}
       </div>
     </div>
   );
