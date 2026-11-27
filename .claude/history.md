@@ -2,6 +2,31 @@
 
 このファイルは、プロジェクトの変更履歴を時系列（最新順）で記録するものです。
 
+## 2026-11-28（i-mobile 広告のクリック計測を追加）
+
+- **i-mobile の広告クリックを `ad_click`（`ad_slot` / `asid` / `method`）として dataLayer に送るようにした**（`php/header.php` の `IMobileAd`、`.claude/AGENTS.md` 2-3）
+  - 広告が iframe で出るとクリックを直接拾えないため、ページからフォーカスが外れた瞬間にフォーカス先がその枠の iframe ならクリックとみなす（`method: 'iframe'`）。広告がページ内に直接描かれる場合はリンクのクリックをそのまま数える（`method: 'link'`）。
+  - iframe 方式は近似：同じ広告を続けて2回クリックすると1回になる、キーボード操作でフォーカスが移っても数える、など。正確な値は i-mobile の管理画面と見比べる。
+- 未対応・留意点: GTM 側に `ad_click` のトリガー（カスタムイベント）と GA4 イベントタグの作成が必要。i-mobile が iframe か直接描画かは実機で未確認。JSXは Babel 7.29.0 で変換できることを確認済み。push は未実施。
+
+## 2026-11-28（i-mobile の広告を設置し、グレーの募集枠と置き換え）
+
+- **i-mobile の広告3枠を設置し、`SHOW_ADS` を `true` に戻した**（`php/header.php`、`php/single.php`、`php/index.php`、`php/archive.php`、`php/page-about.php`）
+  - 記事詳細の記事下（シェアバーと関連記事の間）に asid 1954683、各サイドバー（トップ・記事一覧・記事詳細・概要案内）に asid 1954685・1954686 を縦に2つ。どちらも「スポンサー広告欄」の表記付き。
+  - 共通部品 `IMobileAd` を追加。React は JSX 内の `<script>` を実行しないため、描画後に `spot.js` を1回だけ読み込み、`adsbyimobile.push` で表示を依頼する。タグの値は `IMOBILE_SLOTS` に集約。
+  - グレーの募集枠（`/contact/?type=ad` への導線・`contact_click` の `ad_slot` 計測）は廃止し、`AdSlot` / `SidebarAds` を i-mobile 用に作り直した（クライアント判断）。使わなくなったトップの最新ニュース上下・記事一覧の下・スマホメニューの枠（コメントアウト）は削除。
+  - サイドバー広告はスマホ幅では描画しない。サイドバーは `display:none` で隠れるだけなので、見えない広告が読み込まれて表示回数が無効扱いになるのを避けるため。
+  - 貼られたタグは4つだったが、1つ目と2つ目は同一（asid 1954683）だったため記事下の1か所にした。
+- 未対応・留意点: JSXは Babel 7.29.0 で変換できることを確認済み。実機での広告表示・サイズ（サイドバー幅280pxに収まるか）は未確認。スマホでは記事下の1枠しか出ない。`main` への push（本番反映）は未実施。
+
+## 2026-11-27（リポジトリ直下のmdファイルを .claude/ に整理）
+
+- **直下にあった共通テンプレートの写し（`CLAUDE.md` / `README.md` / `history.md` / `agents/` / `rules/` / `skills/`）を整理し、必要なものだけ `.claude/` に移した**
+  - `.claude/agents/code-reviewer.md`・`.claude/skills/finish/`・`.claude/skills/new-page/` は、汎用版（BEM・`:root` 変数・静的HTML前提）をこのサイトの規約（`C` トークン・WordPressテンプレート・AIOSEO・`.claude/history.md` の形式）に合わせて書き直した。
+  - 移さずに削除：`CLAUDE.md`（共通作業ルール。AGENTS.md 第1部に統合済みで、上位の `HP/.claude/CLAUDE.md` も読み込まれる）、`README.md`（空の雛形）、`history.md`（別案件の記録）、`rules/code-style.md`（AGENTS.md 1-3 と同内容で、第2部と食い違う BEM 等を php に自動適用してしまうため）、空ファイル5つ。いずれも `HP/.claude/` に同じものが残っている。
+  - 直下の `AGENTS.md` が自分自身（`@AGENTS.md`）を読み込んでいたため、`.claude/AGENTS.md` を読むよう案内を書き直した。AGENTS.md 2-2 のファイル構成に追記。
+- 未対応・留意点: `/finish`・`/new-page` が候補に出るか、`/agents` に code-reviewer が出るかは未確認。コミットは未実施。
+
 ## 2026-11-24（各PHPテンプレートの広告枠呼び出しをコメントアウト）
 
 - **全PHPテンプレートからスポンサー広告枠（`<AdSlot />` / `<SidebarAds />`）の呼び出し箇所をすべてコメントアウト**（`php/header.php`、`php/index.php`、`php/archive.php`、`php/single.php`、`php/page-about.php`）

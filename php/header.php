@@ -124,8 +124,8 @@ const SH = ({ children, color = C.main, extra }) => (
   </div>
 );
 
-/* ─── スポンサー広告枠の表示切り替え（再表示する際は true にする） ─── */
-const SHOW_ADS = false;
+/* ─── スポンサー広告枠の表示切り替え（すべての広告を止める際は false にする） ─── */
+const SHOW_ADS = true;
 
 /* ─── SponsorLabel（広告枠の上の「スポンサー広告欄」表記） ─── */
 // 複数の枠を並べる場所では見出しを1つにまとめたいので、枠本体（AdSlot）と分けている
@@ -136,44 +136,73 @@ const SponsorLabel = () => {
   );
 };
 
-/* ─── AdSlot（企業広告募集用のグレー枠。クリックで広告相談フォームへ遷移） ─── */
-// ratio を渡すと高さ固定ではなく縦横比で表示する（300×250 の入稿バナーを幅に合わせて縮めるため）
-const AdSlot = ({ height = 90, ratio, label = '広 告', subText = '広告掲載募集中（お問い合わせはこちら）', className = 'ad-space', sponsor = true, style = {} }) => {
+/* ─── i-mobile の広告枠（管理画面で発行されたタグの値。枠を増やすときはここに追加する） ─── */
+const IMOBILE_SCRIPT = 'https://imp-adedge.i-mobile.co.jp/script/v1/spot.js?20220104';
+const IMOBILE_SLOTS = {
+  articleBottom: { asid: 1954683, id: 'im-ef768be92d2042649907c68e89c9928b' },
+  sidebar1:      { asid: 1954685, id: 'im-a6bd6918151b4558bb2d0558b60463b3' },
+  sidebar2:      { asid: 1954686, id: 'im-6f5e0be9f2224341b5bef57ba0dd9c52' },
+};
+
+/* ─── IMobileAd（i-mobile の広告1枠） ─── */
+// React は JSX 内の <script> を実行しないため、枠の div を描いた後にスクリプト読み込みと表示依頼を行う
+const IMobileAd = ({ slot }) => {
+  const s = IMOBILE_SLOTS[slot];
+  useEffect(() => {
+    if (!SHOW_ADS || !s || !document.getElementById(s.id)) return;
+    if (!document.querySelector(`script[src="${IMOBILE_SCRIPT}"]`)) {
+      const tag = document.createElement('script');
+      tag.async = true;
+      tag.src = IMOBILE_SCRIPT;
+      document.head.appendChild(tag);
+    }
+    (window.adsbyimobile = window.adsbyimobile || []).push({ pid: 85824, mid: 598950, asid: s.asid, type: 'banner', display: 'inline', elementid: s.id });
+
+    // 広告が iframe で出るとクリックを直接拾えないため、ページからフォーカスが外れた瞬間に
+    // フォーカス先がこの枠の iframe ならクリックとみなす（同じ iframe の連続クリックは1回と数える近似）
+    const onBlur = () => {
+      const el = document.activeElement;
+      const box = document.getElementById(s.id);
+      if (el && el.tagName === 'IFRAME' && box && box.contains(el)) {
+        track('ad_click', { ad_slot: slot, asid: s.asid, method: 'iframe' });
+      }
+    };
+    window.addEventListener('blur', onBlur);
+    return () => window.removeEventListener('blur', onBlur);
+  }, [slot]);
+  if (!SHOW_ADS || !s) return null;
+  return (
+    <div
+      id={s.id}
+      onClick={(e) => {
+        // 広告がページ内に直接描かれる場合は、リンクのクリックをそのまま数える
+        if (e.target.closest && e.target.closest('a')) track('ad_click', { ad_slot: slot, asid: s.asid, method: 'link' });
+      }}
+    />
+  );
+};
+
+/* ─── AdSlot（本文エリアの広告枠。「スポンサー広告欄」＋ i-mobile 1枠） ─── */
+const AdSlot = ({ slot, style = {} }) => {
   if (!SHOW_ADS) return null;
   return (
-    <div className={className} style={{ marginBottom: 24, ...style }}>
-      {sponsor && <SponsorLabel />}
-      <a
-        href="<?php echo home_url('/contact/?type=ad'); ?>"
-        onClick={() => track('contact_click', { method: 'ad_slot' })}
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 4,
-          ...(ratio ? { aspectRatio: ratio } : { height }),
-          background: C.border,
-          borderRadius: 4,
-          border: `1px dashed ${C.t3}`,
-          textDecoration: 'none',
-        }}
-      >
-        <span style={{ fontSize: 12, fontWeight: 700, color: C.t2, letterSpacing: '0.08em' }}>{label}</span>
-        {subText && <span style={{ fontSize: 11, color: C.t3 }}>{subText}</span>}
-      </a>
+    <div className="ad-space" style={{ marginBottom: 24, ...style }}>
+      <SponsorLabel />
+      <IMobileAd slot={slot} />
     </div>
   );
 };
 
-/* ─── SidebarAds（サイドバーの広告枠。300×250 を縦に並べ、見出しは全体で1つ） ─── */
-const SidebarAds = ({ count = 5 }) => {
-  if (!SHOW_ADS) return null;
+/* ─── SidebarAds（サイドバーの広告枠。i-mobile 2枠を縦に並べ、見出しは全体で1つ） ─── */
+const SidebarAds = () => {
+  // スマホではサイドバーが display:none になるだけなので、見えない広告を読み込まないよう描画自体をやめる
+  if (!SHOW_ADS || window.matchMedia('(max-width: 767px)').matches) return null;
   return (
     <div>
       <SponsorLabel />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {Array.from({ length: count }, (_, i) => <AdSlot key={i} ratio="6 / 5" sponsor={false} style={{ marginBottom: 0 }} />)}
+        <IMobileAd slot="sidebar1" />
+        <IMobileAd slot="sidebar2" />
       </div>
     </div>
   );
@@ -311,11 +340,6 @@ const MobileMenu = ({ open, onClose, onCategoryChange }) => {
             <div style={{ fontSize: 10, opacity: 0.6, marginTop: 8, lineHeight: 1.6 }}>ご連絡はフォームで受け付けています（返信3営業日以内）。</div>
           </div>
         </div>
-        {/* スポンサー広告非表示中（スマホではサイドバーが出ないため、再表示時はメニュー下部に出す）
-        <div style={{ padding: '24px 24px 0' }}>
-          <AdSlot ratio="6 / 5" style={{ marginBottom: 0 }} />
-        </div>
-        */}
       </div>
     </div>
   );

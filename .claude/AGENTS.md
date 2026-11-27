@@ -120,6 +120,10 @@ html/                   初期プロトタイプ（静的HTML）。本番には�
 .claude/history.md      変更履歴（最新が先頭）
 .claude/AGENTS.md       本書（開発規約）
 .claude/CLAUDE.md       Claude Code に本書を自動で読ませるための1行（@AGENTS.md）。規約は書かない
+.claude/agents/code-reviewer.md   規約点検用サブエージェント（指摘のみ・編集しない）
+.claude/skills/finish/            /finish：作業完了の手続き（history 追記・README 更新・3行報告）
+.claude/skills/new-page/          /new-page：固定ページテンプレートの新規作成手順
+AGENTS.md（リポジトリ直下）       Codex 等に .claude/AGENTS.md を読ませるための案内のみ。規約は書かない
 ```
 
 - 仕様変更時は `php/` を直す。`html/` は原則追従させない（変える場合は README・history に明記）。
@@ -137,7 +141,8 @@ html/                   初期プロトタイプ（静的HTML）。本番には�
 
 - バージョンは固定。`functions.php` で読み込み、integrity属性（SRI）を必ず付与する。
 - WordPressプラグイン：**All in One SEO** が title / description / canonical / OGP / JSON-LD / sitemap を出力する。テーマ側で同じ機能を作らない。
-- 計測：GTM（`GTM-T6RB6ZMF`）経由で GA4・Microsoft Clarity。クリック計測は `header.php` の `track(name, params)` で dataLayer に送る（`contact_click` / `sns_click` / `article_click` / `contact_submit` / `preferred_source_click`）。
+- 広告：Google AdSense（`header.php` の `<head>`）と i-mobile（`IMobileAd` が `https://imp-adedge.i-mobile.co.jp/script/v1/spot.js` を読み込む）。広告タグは配信元の指定どおりに読み込むため SRI は付けない。
+- 計測：GTM（`GTM-T6RB6ZMF`）経由で GA4・Microsoft Clarity。クリック計測は `header.php` の `track(name, params)` で dataLayer に送る（`contact_click` / `sns_click` / `article_click` / `contact_submit` / `preferred_source_click` / `ad_click`）。`ad_click` は `ad_slot`（`IMOBILE_SLOTS` のキー）・`asid`・`method`（`link`：ページ内のリンク／`iframe`：iframe へのフォーカス移動で推定）を送る。iframe の場合は近似値なので、正確なクリック数は i-mobile の管理画面で見る。
 
 ## 2-4. カラートークン
 
@@ -204,8 +209,9 @@ const CAT_COLORS = {
 | `Badge` | header.php | カテゴリ・ラベルバッジ |
 | `SH` | header.php | セクション見出し（左ボーダー付き） |
 | `SponsorLabel` | header.php | 広告枠の上の「スポンサー広告欄」表記（`SHOW_ADS` が `false` のときは非表示） |
-| `AdSlot` | header.php | 広告枠（「スポンサー広告欄」＋グレープレースホルダー・`/contact/?type=ad` への導線）。`sponsor={false}` で見出しなし、`ratio="6 / 5"` で300×250の縦横比（`SHOW_ADS` が `false` のときは非表示） |
-| `SidebarAds` | header.php | サイドバーの広告枠（「スポンサー広告欄」＋300×250 の `AdSlot` を5つ。`SHOW_ADS` が `false` のときは非表示） |
+| `IMobileAd` | header.php | i-mobile の広告1枠。`slot` に `IMOBILE_SLOTS` のキー（`articleBottom` / `sidebar1` / `sidebar2`）を渡す。React は JSX 内の `<script>` を実行しないため、描画後に `spot.js` の読み込みと `adsbyimobile.push` を行う。枠を増やすときは `IMOBILE_SLOTS` に管理画面のタグの `asid` と div の `id` を追加する |
+| `AdSlot` | header.php | 本文エリアの広告枠（「スポンサー広告欄」＋`IMobileAd`）。`<AdSlot slot="articleBottom" />`（`SHOW_ADS` が `false` のときは非表示） |
+| `SidebarAds` | header.php | サイドバーの広告枠（「スポンサー広告欄」＋`IMobileAd` の `sidebar1`・`sidebar2`）。スマホ幅（767px以下）ではサイドバーが隠れるため描画しない（`SHOW_ADS` が `false` のときは非表示） |
 | `PreferredSourceBadge` | header.php | Google「優先するソースとして追加」の公式バッジ（白背景用。`dark` で暗い背景用） |
 | `Header` | header.php | ページヘッダー（ハンバーガーメニューボタン含む） |
 | `MobileMenu` | header.php | メニューオーバーレイ（カテゴリ・概要・SNS・お問い合わせ） |

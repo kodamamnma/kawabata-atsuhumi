@@ -196,7 +196,7 @@ const Sidebar = () => {
       <div style={{ textAlign: 'center' }}>
         <PreferredSourceBadge method="sidebar" />
       </div>
-      {/* <SidebarAds /> */}
+      <SidebarAds />
     </div>
   );
 };
@@ -308,7 +308,7 @@ function App() {
             <ShareBar title={ARTICLE.title} href={pageUrl} />
           </div>
 
-          {/* <AdSlot height={100} style={{ marginBottom: 16 }} /> */}
+          <AdSlot slot="articleBottom" style={{ marginBottom: 16 }} />
 
           <RelatedArticles />
 

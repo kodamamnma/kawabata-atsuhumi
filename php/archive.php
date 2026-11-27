@@ -142,7 +142,7 @@ const Sidebar = () => (
     <div style={{ textAlign: 'center' }}>
       <PreferredSourceBadge method="sidebar" />
     </div>
-    {/* <SidebarAds /> */}
+    <SidebarAds />
   </div>
 );
 
@@ -188,8 +188,6 @@ function App() {
             )}
 
             {cat === 'すべて' && <Pagination current={CURRENT_PAGE} max={MAX_PAGES} />}
-
-            {/* <AdSlot height={90} /> */}
           </div>
 
           <aside className="sidebar-content">

@@ -148,7 +148,7 @@ const Sidebar = () => (
     <div style={{ textAlign: 'center' }}>
       <PreferredSourceBadge method="sidebar" />
     </div>
-    {/* <SidebarAds /> */}
+    <SidebarAds />
   </div>
 );
 
@@ -356,16 +356,12 @@ function App() {
           </div>
           )}
 
-          {/* <AdSlot height={90} /> */}
-
           <div className="latest-news" style={{ marginBottom: 0 }}>
             <SH color={C.main}>最新ニュース</SH>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 16 }}>
               {subArticles.slice(0, 4).map((a, i) => <CardH key={i} {...a} />)}
             </div>
           </div>
-
-          {/* <AdSlot height={90} /> */}
 
           {listArticles.length > 0 && (
             <div className="other-articles">
