@@ -241,7 +241,7 @@ function App() {
       <main style={{ maxWidth: 1160, margin: '0 auto', padding: '24px 16px 0' }}>
         <div className="layout-grid">
 
-          <div style={{ background: C.white, borderRadius: 4, boxShadow: '0 1px 4px rgba(27,58,107,0.10)', padding: '24px 24px 20px', marginBottom: 0, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
+          <div style={{ background: C.white, borderRadius: 4, boxShadow: '0 1px 4px rgba(27,58,107,0.10)', padding: '24px 24px 20px', marginBottom: 0 }}>
             <div style={{ display: 'flex', gap: 6, marginBottom: 12, flexWrap: 'wrap' }}>
               <Badge color={CAT_COLORS[ARTICLE.cat] || C.main}>{ARTICLE.cat}</Badge>
               {ARTICLE.badge && (
@@ -268,7 +268,9 @@ function App() {
             <ShareBar title={ARTICLE.title} href={pageUrl} />
           </div>
 
-          <div style={{ background: C.white, borderRadius: 0, overflow: 'hidden', marginBottom: 0 }}>
+          <AdSlot slot="articleTop" style={{ margin: '16px 0' }} />
+
+          <div style={{ background: C.white, borderRadius: '4px 4px 0 0', overflow: 'hidden', marginBottom: 0 }}>
             <figure style={{ margin: 0 }}>
               <img
                 src={ARTICLE.src}

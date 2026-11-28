@@ -139,9 +139,10 @@ const SponsorLabel = () => {
 /* ─── i-mobile の広告枠（管理画面で発行されたタグの値。枠を増やすときはここに追加する） ─── */
 const IMOBILE_SCRIPT = 'https://imp-adedge.i-mobile.co.jp/script/v1/spot.js?20220104';
 const IMOBILE_SLOTS = {
-  articleBottom: { asid: 1954683, id: 'im-ef768be92d2042649907c68e89c9928b' },
-  sidebar1:      { asid: 1954685, id: 'im-a6bd6918151b4558bb2d0558b60463b3' },
-  sidebar2:      { asid: 1954686, id: 'im-6f5e0be9f2224341b5bef57ba0dd9c52' },
+  articleTop:    { asid: 1954684, id: 'im-a24d1253520a4995aa030dd9396471ed' },
+  articleBottom: { asid: 1954683, id: 'im-9ee8daed3ae046c796cd57b89f5ec27f' },
+  sidebar1:      { asid: 1954685, id: 'im-8a8e3de9afea4511a6ca81f19d958318' },
+  sidebar2:      { asid: 1954686, id: 'im-e80218b08b714bf783b5f69e7795fbae' },
 };
 
 /* ─── IMobileAd（i-mobile の広告1枠） ─── */
