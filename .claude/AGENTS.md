@@ -209,8 +209,8 @@ const CAT_COLORS = {
 | `Badge` | header.php | カテゴリ・ラベルバッジ |
 | `SH` | header.php | セクション見出し（左ボーダー付き） |
 | `SponsorLabel` | header.php | 広告枠の上の「スポンサー広告欄」表記（`SHOW_ADS` が `false` のときは非表示） |
-| `IMobileAd` | header.php | i-mobile の広告1枠。`slot` に `IMOBILE_SLOTS` のキー（`articleTop` / `articleBottom` / `sidebar1` / `sidebar2`）を渡す。React は JSX 内の `<script>` を実行しないため、描画後に `spot.js` の読み込みと `adsbyimobile.push` を行う。枠を増やすときは `IMOBILE_SLOTS` に管理画面のタグの `asid` と div の `id` を追加する |
-| `AdSlot` | header.php | 本文エリアの広告枠（「スポンサー広告欄」＋`IMobileAd`）。`<AdSlot slot="articleBottom" />`（`SHOW_ADS` が `false` のときは非表示） |
+| `IMobileAd` | header.php | i-mobile の広告1枠。`slot` に `IMOBILE_SLOTS` のキー（PC用 `articleTop` / `articleBottom` / `sidebar1` / `sidebar2`（mid 598950）、スマホ用 `spArticleTop` / `spArticleBottom` / `spTop`（mid 598997））を渡す。React は JSX 内の `<script>` を実行しないため、描画後に `spot.js` の読み込みと `adsbyimobile.push` を行う。枠を増やすときは `IMOBILE_SLOTS` に管理画面のタグの `mid`・`asid` と div の `id` を追加する |
+| `AdSlot` | header.php | 本文エリアの広告枠（「スポンサー広告欄」＋`IMobileAd`）。`<AdSlot slot="articleBottom" spSlot="spArticleBottom" />`。スマホ幅（767px以下）では `spSlot`、それ以外では `slot` の枠だけを描画し、省いた側の画面幅では何も出さない（`SHOW_ADS` が `false` のときは非表示） |
 | `SidebarAds` | header.php | サイドバーの広告枠（「スポンサー広告欄」＋`IMobileAd` の `sidebar1`・`sidebar2`）。スマホ幅（767px以下）ではサイドバーが隠れるため描画しない（`SHOW_ADS` が `false` のときは非表示） |
 | `PreferredSourceBadge` | header.php | Google「優先するソースとして追加」の公式バッジ（白背景用。`dark` で暗い背景用） |
 | `Header` | header.php | ページヘッダー（ハンバーガーメニューボタン含む） |

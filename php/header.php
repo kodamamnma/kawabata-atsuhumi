@@ -137,12 +137,16 @@ const SponsorLabel = () => {
 };
 
 /* ─── i-mobile の広告枠（管理画面で発行されたタグの値。枠を増やすときはここに追加する） ─── */
+// PC用とスマホ用で i-mobile のメディア（mid）が分かれているため、枠ごとに mid を持たせる
 const IMOBILE_SCRIPT = 'https://imp-adedge.i-mobile.co.jp/script/v1/spot.js?20220104';
 const IMOBILE_SLOTS = {
-  articleTop:    { asid: 1954684, id: 'im-a24d1253520a4995aa030dd9396471ed' },
-  articleBottom: { asid: 1954683, id: 'im-9ee8daed3ae046c796cd57b89f5ec27f' },
-  sidebar1:      { asid: 1954685, id: 'im-8a8e3de9afea4511a6ca81f19d958318' },
-  sidebar2:      { asid: 1954686, id: 'im-e80218b08b714bf783b5f69e7795fbae' },
+  articleTop:      { mid: 598950, asid: 1954684, id: 'im-a24d1253520a4995aa030dd9396471ed' },
+  articleBottom:   { mid: 598950, asid: 1954683, id: 'im-9ee8daed3ae046c796cd57b89f5ec27f' },
+  sidebar1:        { mid: 598950, asid: 1954685, id: 'im-8a8e3de9afea4511a6ca81f19d958318' },
+  sidebar2:        { mid: 598950, asid: 1954686, id: 'im-e80218b08b714bf783b5f69e7795fbae' },
+  spArticleTop:    { mid: 598997, asid: 1955257, id: 'im-43eca4b8adc040bcbff08db153f41fbf' }, // 320x50
+  spTop:           { mid: 598997, asid: 1955258, id: 'im-4b76a600fd2a4fb9816db562fad5994c' }, // 320x100
+  spArticleBottom: { mid: 598997, asid: 1955259, id: 'im-5d65c5454d434661a3cf70328faa231e' }, // 300x250
 };
 
 /* ─── IMobileAd（i-mobile の広告1枠） ─── */
@@ -157,7 +161,7 @@ const IMobileAd = ({ slot }) => {
       tag.src = IMOBILE_SCRIPT;
       document.head.appendChild(tag);
     }
-    (window.adsbyimobile = window.adsbyimobile || []).push({ pid: 85824, mid: 598950, asid: s.asid, type: 'banner', display: 'inline', elementid: s.id });
+    (window.adsbyimobile = window.adsbyimobile || []).push({ pid: 85824, mid: s.mid, asid: s.asid, type: 'banner', display: 'inline', elementid: s.id });
 
     // 広告が iframe で出るとクリックを直接拾えないため、ページからフォーカスが外れた瞬間に
     // フォーカス先がこの枠の iframe ならクリックとみなす（同じ iframe の連続クリックは1回と数える近似）
@@ -184,12 +188,15 @@ const IMobileAd = ({ slot }) => {
 };
 
 /* ─── AdSlot（本文エリアの広告枠。「スポンサー広告欄」＋ i-mobile 1枠） ─── */
-const AdSlot = ({ slot, style = {} }) => {
-  if (!SHOW_ADS) return null;
+// slot：PC用の枠、spSlot：スマホ幅（767px以下）で代わりに出す枠。どちらかを省くとその画面幅では出さない
+// PC用の枠をスマホで読み込むと無効な表示回数になるため、片方だけを描画する
+const AdSlot = ({ slot, spSlot, style = {} }) => {
+  const key = window.matchMedia('(max-width: 767px)').matches ? spSlot : slot;
+  if (!SHOW_ADS || !key) return null;
   return (
     <div className="ad-space" style={{ marginBottom: 24, ...style }}>
       <SponsorLabel />
-      <IMobileAd slot={slot} />
+      <IMobileAd slot={key} />
     </div>
   );
 };

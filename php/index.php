@@ -356,6 +356,8 @@ function App() {
           </div>
           )}
 
+          <AdSlot spSlot="spTop" />
+
           <div className="latest-news" style={{ marginBottom: 0 }}>
             <SH color={C.main}>最新ニュース</SH>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 16 }}>

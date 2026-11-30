@@ -268,7 +268,7 @@ function App() {
             <ShareBar title={ARTICLE.title} href={pageUrl} />
           </div>
 
-          <AdSlot slot="articleTop" style={{ margin: '16px 0' }} />
+          <AdSlot slot="articleTop" spSlot="spArticleTop" style={{ margin: '16px 0' }} />
 
           <div style={{ background: C.white, borderRadius: '4px 4px 0 0', overflow: 'hidden', marginBottom: 0 }}>
             <figure style={{ margin: 0 }}>
@@ -310,7 +310,7 @@ function App() {
             <ShareBar title={ARTICLE.title} href={pageUrl} />
           </div>
 
-          <AdSlot slot="articleBottom" style={{ marginBottom: 16 }} />
+          <AdSlot slot="articleBottom" spSlot="spArticleBottom" style={{ marginBottom: 16 }} />
 
           <RelatedArticles />
 
